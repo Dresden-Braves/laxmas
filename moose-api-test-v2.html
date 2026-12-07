@@ -1,0 +1,18 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Elch-Monitor API-Diagnose 2</title><style>body{font:16px system-ui;max-width:38rem;margin:2rem auto;padding:0 1rem;background:#092b20;color:white}button{font:inherit;font-weight:bold;padding:1rem;background:#f5d345;border:0;border-radius:.5rem}pre{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}</style><h1>Elch-Monitor – API-Diagnose 2</h1><p>Vergleicht die bekannte und die neue Schnittstelle. Nur bei erfolgreicher Verbindung zur neuen Schnittstelle werden vier künstliche Testereignisse gesendet.</p><button id="start">API-TEST STARTEN</button><pre id="out" aria-live="polite">Bereit.</pre><script>
+const base="https://taoykraamhiscleycjff.supabase.co/rest/v1/rpc/", key="sb_publishable_2ql1Ba3f07zpMeBdfvk6mA_Vs5X9gta";
+const button=document.getElementById('start'),out=document.getElementById('out');
+async function probe(label,rpc,payload,expected){
+ try{
+ const r=await fetch(base+rpc,{method:'POST',headers:{'Content-Type':'application/json','apikey':key},body:JSON.stringify(payload),keepalive:true,credentials:'omit',referrerPolicy:'no-referrer'});
+ const body=await r.text();const ok=r.ok&&body.trim()===expected;
+ out.textContent+=label+': HTTP '+r.status+' – '+body+' ['+(ok?'OK':'FEHLER')+']\n';return ok;
+ }catch(e){out.textContent+=label+': '+String(e)+'\n';return false;}
+}
+button.onclick=async()=>{button.disabled=true;out.textContent='Diagnose 2 · '+location.origin+'\n';
+ await probe('Bisherige Quality-API (ohne Speicherung)','lax_quality_event_v1',{p_run:'dec60000-0000-4000-8000-000000000003',p_game:2,p_build:'1.15.21-rc1',p_event:'invalid_probe',p_round:2,p_context:'moose',p_browser:'other',p_size:'desktop'},'false');
+ const reached=await probe('Neue Elch-API (ohne Speicherung)','lax_moose_count_v1',{p_event:'invalid_probe'},'false');
+ if(!reached){out.textContent+='ABGEBROCHEN – keine Testzählung ausgelöst.';button.disabled=false;return;}
+ let ok=true;for(const event of ['moose_enter','moose_exit','moose_controls_missing','moose_stalled']){if(!await probe(event,'lax_moose_count_v1',{p_event:event},'true'))ok=false;}
+ out.textContent+=ok?'BESTANDEN':'NICHT BESTANDEN';
+};
+</script></html>
