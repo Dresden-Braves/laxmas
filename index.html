@@ -71,7 +71,7 @@ function syncC3Local(){
  $('featuredSlotEnd').before(c3);prev.prepend(elf);const heading=prev.querySelector('.upcoming');if(heading)heading.after(elf);
  $('elfEyebrow').textContent='2. ADVENT';c3.hidden=false;
 }
-$('c3Play').addEventListener('click',()=>location.assign('hold-the-line.html?v=1.17.1'));
+$('c3Play').addEventListener('click',()=>location.assign('hold-the-line.html?v=1.17.2'));
 syncC3Local();setInterval(syncC3Local,250);
 
 window.addEventListener('pageshow',syncElfRelease);document.addEventListener('visibilitychange',syncElfRelease);
